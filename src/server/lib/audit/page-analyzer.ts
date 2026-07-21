@@ -108,6 +108,12 @@ export function analyzeHtml(
     if (hreflang) hreflangTags.push(hreflang);
   });
 
+  // Markdown alternate: the emerging convention (llms.txt-adjacent) for
+  // agent-readable pages, e.g. <link rel="alternate" type="text/markdown"
+  // href="/docs/page.md">.
+  const hasMarkdownAlternate =
+    $('link[rel="alternate"][type="text/markdown"]').length > 0;
+
   return {
     url: pageUrl,
     statusCode,
@@ -128,5 +134,6 @@ export function analyzeHtml(
     links,
     hasStructuredData,
     hreflangTags,
+    hasMarkdownAlternate,
   };
 }

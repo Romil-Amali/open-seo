@@ -291,6 +291,7 @@ async function finalizeAudit(args: {
       ...(await runAiReadinessChecks({
         origin: getOrigin(startUrl),
         robotsText,
+        pages: crawl.pages,
       })),
     ];
     await AuditRepository.insertIssues(auditId, issues);

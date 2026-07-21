@@ -272,6 +272,14 @@ export const AUDIT_ISSUE_TYPES = {
     howToFix:
       'Make the first line of /llms.txt an H1 with the site name (e.g. "# Example Corp"), optionally followed by a blockquote summary and markdown sections of links. See llmstxt.org for the full format.',
   },
+  "no-markdown-alternates": {
+    severity: "info",
+    title: "No Markdown alternates found",
+    explanation:
+      'None of the crawled pages advertise a Markdown version via <link rel="alternate" type="text/markdown">. This is an emerging, still-uncommon convention that gives AI assistants a clean, token-cheap version of a page instead of parsing full HTML. Absence is normal today and not an error.',
+    howToFix:
+      'Optional: serve a Markdown alternate for key pages and advertise it with <link rel="alternate" type="text/markdown" href="/path/page.md"> in the HTML head.',
+  },
 } as const satisfies Record<string, AuditIssueDescriptor>;
 
 export type AuditIssueType = keyof typeof AUDIT_ISSUE_TYPES;

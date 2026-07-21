@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   checkAiCrawlerAccess,
   checkLlmsTxt,
+  checkMarkdownAlternates,
   findLlmsTxtStructureProblem,
 } from "@/server/lib/audit/issues/ai-readiness";
 
@@ -144,6 +145,34 @@ describe("checkLlmsTxt", () => {
         pageId: null,
         pageUrl: `${ORIGIN}/llms.txt`,
         details: { problem: "missing-h1-title" },
+      },
+    ]);
+  });
+});
+
+describe("checkMarkdownAlternates", () => {
+  it("reports nothing when the crawl found no pages", () => {
+    expect(checkMarkdownAlternates({ origin: ORIGIN, pages: [] })).toEqual([]);
+  });
+
+  it("reports nothing when at least one page advertises a Markdown alternate", () => {
+    const issues = checkMarkdownAlternates({
+      origin: ORIGIN,
+      pages: [{ hasMarkdownAlternate: false }, { hasMarkdownAlternate: true }],
+    });
+    expect(issues).toEqual([]);
+  });
+
+  it("reports no-markdown-alternates anchored to the site root when none do", () => {
+    const issues = checkMarkdownAlternates({
+      origin: ORIGIN,
+      pages: [{ hasMarkdownAlternate: false }, { hasMarkdownAlternate: false }],
+    });
+    expect(issues).toEqual([
+      {
+        issueType: "no-markdown-alternates",
+        pageId: null,
+        pageUrl: `${ORIGIN}/`,
       },
     ]);
   });

@@ -163,13 +163,36 @@ export function checkLlmsTxt(
   ];
 }
 
+/**
+ * One site-level issue when no crawled page advertises a Markdown alternate
+ * — not a per-page issue, since almost no site does this today and flagging
+ * every page would be noise (mirrors the missing-llms-txt heads-up tone).
+ * Only meaningful once the crawl actually sampled pages.
+ */
+export function checkMarkdownAlternates(input: {
+  origin: string;
+  pages: { hasMarkdownAlternate: boolean }[];
+}): DetectedIssue[] {
+  if (input.pages.length === 0) return [];
+  if (input.pages.some((page) => page.hasMarkdownAlternate)) return [];
+  return [
+    {
+      issueType: "no-markdown-alternates",
+      pageId: null,
+      pageUrl: `${input.origin}/`,
+    },
+  ];
+}
+
 export async function runAiReadinessChecks(input: {
   origin: string;
   robotsText: string | null;
+  pages: { hasMarkdownAlternate: boolean }[];
 }): Promise<DetectedIssue[]> {
   const llmsTxt = await fetchLlmsTxt(input.origin);
   return [
     ...checkAiCrawlerAccess(input.origin, input.robotsText),
     ...checkLlmsTxt(input.origin, llmsTxt),
+    ...checkMarkdownAlternates({ origin: input.origin, pages: input.pages }),
   ];
 }

@@ -243,6 +243,7 @@ async function runCrawlBatch(
         redirectUrl: page.redirectUrl,
         title: page.title.slice(0, MAX_SUMMARY_TITLE_CHARS),
         internalLinks,
+        hasMarkdownAlternate: page.hasMarkdownAlternate,
       };
     });
   });
