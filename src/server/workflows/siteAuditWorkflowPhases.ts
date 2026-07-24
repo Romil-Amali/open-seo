@@ -8,6 +8,7 @@ import {
 import { getOrigin } from "@/server/lib/audit/url-utils";
 import { AuditRepository } from "@/server/features/audit/repositories/AuditRepository";
 import { AuditProgressKV } from "@/server/lib/audit/progress-kv";
+import { runAiReadinessChecks } from "@/server/lib/audit/issues/ai-readiness";
 import { runMultipageChecks } from "@/server/lib/audit/issues/multipage";
 import type { AuditConfig } from "@/server/lib/audit/types";
 import { captureServerEvent } from "@/server/lib/posthog";
@@ -98,6 +99,7 @@ export async function runAuditPhases(
     startUrl,
     config,
     crawl,
+    robotsText: discovery.robotsText,
   });
 }
 
@@ -248,6 +250,7 @@ async function finalizeAudit(args: {
   startUrl: string;
   config: AuditConfig;
   crawl: CrawlPhaseResult;
+  robotsText: string | null;
 }) {
   const {
     step,
@@ -258,6 +261,7 @@ async function finalizeAudit(args: {
     startUrl,
     config,
     crawl,
+    robotsText,
   } = args;
 
   await pgStep(step, "multipage-checks", undefined, async () => {
@@ -278,11 +282,18 @@ async function finalizeAudit(args: {
       );
     }
 
-    const issues = await runMultipageChecks({
-      auditId,
-      startUrl,
-      crawlCompleted: crawl.completed,
-    });
+    const issues = [
+      ...(await runMultipageChecks({
+        auditId,
+        startUrl,
+        crawlCompleted: crawl.completed,
+      })),
+      ...(await runAiReadinessChecks({
+        origin: getOrigin(startUrl),
+        robotsText,
+        pages: crawl.pages,
+      })),
+    ];
     await AuditRepository.insertIssues(auditId, issues);
     return { issueCount: issues.length };
   });

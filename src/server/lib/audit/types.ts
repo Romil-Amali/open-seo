@@ -85,6 +85,9 @@ export interface PageAnalysis {
 
   // Hreflang
   hreflangTags: string[];
+
+  // AI readiness
+  hasMarkdownAlternate: boolean;
 }
 
 /** Lighthouse result for a single URL+strategy. */
@@ -150,6 +153,12 @@ export interface CrawledPageResult {
   /** null = not reached via links (e.g. sitemap-seeded). */
   crawlDepth: number | null;
   inSitemap: boolean;
+  /**
+   * True when the page advertises a Markdown alternate (<link rel=alternate
+   * type=text/markdown>). Transient — not persisted; only feeds the
+   * site-level ai-readiness check in the finalize phase.
+   */
+  hasMarkdownAlternate: boolean;
 }
 
 /**
@@ -165,4 +174,5 @@ export interface StepPageSummary {
   title: string;
   /** Normalized same-origin link targets, for frontier expansion. */
   internalLinks: string[];
+  hasMarkdownAlternate: boolean;
 }

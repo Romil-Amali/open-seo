@@ -184,6 +184,7 @@ export async function crawlPage(
       responseTimeMs,
       crawlDepth,
       inSitemap,
+      hasMarkdownAlternate: analysis.hasMarkdownAlternate,
     };
   } catch (error) {
     const responseTimeMs = Date.now() - startTime;
@@ -280,5 +281,6 @@ function emptyPageResult(input: {
     responseTimeMs: input.responseTimeMs,
     crawlDepth: input.crawlDepth,
     inSitemap: input.inSitemap,
+    hasMarkdownAlternate: false,
   };
 }

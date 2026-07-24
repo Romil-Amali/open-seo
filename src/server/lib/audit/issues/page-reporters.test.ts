@@ -51,6 +51,7 @@ function makePage(overrides: Partial<CrawledPageResult>): CrawledPageResult {
     responseTimeMs: 200,
     crawlDepth: 1,
     inSitemap: true,
+    hasMarkdownAlternate: false,
     ...overrides,
   };
 }
